@@ -1,0 +1,82 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users/{userId}/simulations
+// Document ID: uuid
+// Fields:
+//   - id: string (required)
+//   - lastModified: number (required)
+//   - config: map (required)
+//   - wikiEntries: list (required)
+//   - messageTree: map (required)
+//   - currentLeafId: string (optional)
+//   - worldMeta: map (optional)
+//   - narrativeEvents: list (optional)
+//   - characterStates: map (optional)
+//   - consequences: list (optional)
+//   - sceneState: map (optional)
+//   - status: string (optional)
+//   - usageStats: map (optional)
+//
+// Collection: users/{userId}/library
+// Document ID: uuid
+// Fields:
+//   - id: string (required)
+//   - name: string (required)
+//   - content: string (required)
+//   - category: string (required)
+//   - fandom: string (optional)
+//   - alignment: string (optional)
+//   - sourceUrl: string (optional)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Domain Validators
+    function isValidWikiEntry(data) {
+      return data.id is string &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 200 &&
+             data.content is string && data.content.size() < 50000 &&
+             data.category is string &&
+             (!('fandom' in data) || (data.fandom is string && data.fandom.size() < 200)) &&
+             (!('alignment' in data) || (data.alignment is string && data.alignment.size() < 50)) &&
+             (!('sourceUrl' in data) || (data.sourceUrl is string && data.sourceUrl.size() < 1000));
+    }
+
+    function isValidSimulation(data) {
+      return data.id is string &&
+             data.lastModified is number &&
+             data.config is map &&
+             data.wikiEntries is list &&
+             data.messageTree is map;
+    }
+
+    match /users/{userId} {
+      match /simulations/{simulationId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidSimulation(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+      
+      match /library/{entryId} {
+        allow read: if isOwner(userId);
+        allow create, update: if isOwner(userId) && isValidWikiEntry(request.resource.data);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

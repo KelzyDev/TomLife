@@ -1,0 +1,105 @@
+{
+  "entities": {
+    "SimulationSession": {
+      "title": "Simulation Session",
+      "description": "A user's simulation session containing configuration, story history, and world state.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "lastModified": { "type": "number" },
+        "config": { "$ref": "#/entities/SimulationConfig" },
+        "wikiEntries": { "type": "array", "items": { "$ref": "#/entities/WikiEntry" } },
+        "messageTree": { "type": "object", "additionalProperties": { "$ref": "#/entities/StoryNode" } },
+        "currentLeafId": { "type": "string" },
+        "worldMeta": { "$ref": "#/entities/WorldMeta" },
+        "narrativeEvents": { "type": "array", "items": { "$ref": "#/entities/NarrativeEvent" } },
+        "characterStates": { "type": "object", "additionalProperties": { "$ref": "#/entities/CharacterRuntimeState" } },
+        "consequences": { "type": "array", "items": { "$ref": "#/entities/Consequence" } },
+        "sceneState": { "$ref": "#/entities/SceneState" },
+        "status": { "type": "string", "enum": ["draft", "active"] },
+        "usageStats": { "$ref": "#/entities/TokenUsage" }
+      },
+      "required": ["id", "lastModified", "config", "wikiEntries", "messageTree"]
+    },
+    "SimulationConfig": {
+        "title": "Simulation Config",
+        "description": "Configuration for the simulation.",
+        "type": "object",
+        "properties": {
+            "title": { "type": "string" },
+            "simulationType": { "type": "string" },
+            "fandoms": { "type": "array", "items": { "type": "string" } }
+        }
+    },
+    "WikiEntry": {
+        "title": "Wiki Entry",
+        "description": "A lore entry.",
+        "type": "object",
+        "properties": {
+            "id": { "type": "string" },
+            "name": { "type": "string" },
+            "content": { "type": "string" },
+            "category": { "type": "string" },
+            "fandom": { "type": "string" },
+            "alignment": { "type": "string" },
+            "sourceUrl": { "type": "string" }
+        }
+    },
+    "StoryNode": {
+        "title": "Story Node",
+        "description": "A node in the story tree.",
+        "type": "object",
+        "properties": {
+            "id": { "type": "string" },
+            "content": { "type": "string" },
+            "role": { "type": "string" }
+        }
+    },
+    "WorldMeta": {
+        "title": "World Meta",
+        "description": "Generated world info.",
+        "type": "object",
+        "properties": {}
+    },
+    "NarrativeEvent": {
+        "title": "Narrative Event",
+        "description": "Key event in story.",
+        "type": "object",
+        "properties": {}
+    },
+    "CharacterRuntimeState": {
+        "title": "Character Runtime State",
+        "description": "State of a character.",
+        "type": "object",
+        "properties": {}
+    },
+    "Consequence": {
+        "title": "Consequence",
+        "description": "A consequence of actions.",
+        "type": "object",
+        "properties": {}
+    },
+    "SceneState": {
+        "title": "Scene State",
+        "description": "Current scene state.",
+        "type": "object",
+        "properties": {}
+    },
+    "TokenUsage": {
+        "title": "Token Usage",
+        "description": "API usage stats.",
+        "type": "object",
+        "properties": {}
+    }
+  },
+  "firestore": {
+    "users/{userId}/simulations/{simulationId}": {
+      "schema": "SimulationSession",
+      "description": "Stores the user's simulation sessions."
+    },
+    "users/{userId}/library/{entryId}": {
+      "schema": "WikiEntry",
+      "description": "Stores the user's bookmarked wiki entries."
+    }
+  }
+}
